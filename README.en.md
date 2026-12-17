@@ -2,6 +2,8 @@
 
 [日本語](README.md)
 
+Video: [UNQNOW.mp4](https://drive.google.com/file/d/1ZOHAnR7rT-uHiBNWiMekzWc409K5ALlj/view)
+
 Sister project: [RPINOW](https://github.com/chrmlinux/RPINOW) (ESP-NOW with only a Raspberry Pi Zero W's built-in Wi-Fi)
 
 I squeezed out another one: the next form of RPINOW (ESP-NOW with only a Raspberry Pi Zero W's built-in Wi-Fi). This time it is the Arduino UNO Q, sending ESP-NOW frames with only its built-in Wi-Fi — no dongle, no ESP32 bridge, no access point, stock radio firmware. A gate that opens two host-kernel classification checks, and one Python file. And unlike RPINOW, Wi-Fi does not have to stop: you can send while logged in over SSH, and that is the biggest difference. ESP-NOW is really just an 802.11 vendor-specific action frame, so if the format matches, the other side receives it even when the chip is not made by Espressif; doing that on a Pi was RPINOW, and doing it on the UNO Q is UNQNOW.
