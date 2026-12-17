@@ -26,7 +26,28 @@ RX from DC:54:75:XX:XX:XX: hello unicast from ESP32-S3 656
 
 ## How it works
 
-On the UNO Q, `src/unqNow.py` uses only the Python standard library to drive nl80211, starts a P2P-Device, stays on channel 1 (REMAIN_ON_CHANNEL), and throws ESP-NOW frames. cfg80211 rejects non-public action frames from a P2P-device, so the gate opens that classification check for transmission. mac80211 drops vendor-specific action frames from unassociated senders before userspace delivery, so the gate opens that too for reception. The radio firmware is not touched. ESP-NOW v2 (up to 1470 bytes) is supported, and `--espnow-version 1` switches to v1. The subtype is 13, the same as a real ESP. The frame is category 127, Espressif OUI `18 FE 34`, payload inside vendor element `DD`, the same form as RPINOW. For reception, action frames starting with the Espressif OUI are registered with nl80211. The ESP side learns the UNO Q's MAC from `hello from unoQ N`, also sends unicast, and the UNO Q receives it.
+```
+Arduino UNO Q                              ESP32-S3
++----------------------------+             +--------------+
+| Linux                      |  ESP-NOW    |              |
+|  unqNow.py                 | ----------> | esp_now      |
+|   P2P-device (TX, ch1)     |  broadcast  |              |
+|   wlan0 registration (RX)  | <---------- | unicast reply|
+|  gate: cfg80211 + mac80211 |             +--------------+
+|  SSH (5 GHz wlan0)         |
++----------------------------+
+        Not an access point
+```
+
+On the UNO Q, `src/unqNow.py` drives nl80211 using only the Python standard library. It starts a P2P-Device, stays on channel 1 (REMAIN_ON_CHANNEL, 0.9 s every 2 s), and throws ESP-NOW frames. The stay is kept short because a long stay drops SSH on wlan0, which shares the same radio. With wlan0 connected on 5 GHz, SSH packets pass between the channel-1 stays.
+
+The frame has the same form as a real ESP: subtype 13 (Action), category 127, Espressif OUI `18 FE 34`, 4 random bytes, and inside vendor element `DD` a type 4, version, and payload. ESP-NOW v2 (up to 1470 bytes) is supported, and `--espnow-version 1` switches to v1. Destination is broadcast, source is the UNO Q's MAC, address 3 is broadcast.
+
+Transmission was stopped in two places. First, the subtype: it was first sent as subtype 14 (Action No Ack), visible on a sniffer but not received by ESP nodes; a real ESP32-S3 seen on the sniffer used subtype 13. Second, cfg80211: with subtype 13 it was rejected with `-95` (EOPNOTSUPP), because cfg80211 drops non-public action frames (category other than 4) from a P2P-device before transmission. The first gate hunk (`net/wireless/mlme.c`) opens that classification check.
+
+Reception was stopped too. The ESP side learns the UNO Q's MAC from the frame header of `hello from unoQ N`, registers it as a peer, and replies unicast — but nothing reached the UNO Q. ath10k passes frames to the host, but mac80211 dropped vendor-specific action frames from unassociated senders before userspace delivery. The second gate hunk (`net/mac80211/rx.c`) opens that. Reception is registered on both the P2P-device and wlan0; delivery actually arrives on wlan0, which shares the same MAC. Keep wlan0 up.
+
+No prebuilt gate binary is shipped; `src/gate/buildGate.sh` generates it for your kernel, checks vermagic against the running kernel before replacing anything, and backs up the stock modules as `.gate-stock`. The radio firmware is not touched, and frequency, power, and modulation are unchanged — only two host-kernel classification checks.
 
 ## Contents
 

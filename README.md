@@ -30,11 +30,28 @@ RX from DC:54:75:XX:XX:XX: hello unicast from ESP32-S3 656
 
 ## 仕組み
 
-UNO Q 側は `src/unqNow.py`、Python 標準ライブラリだけで nl80211 を叩いて P2P-Device を起こし、チャンネル 1 に居座って（REMAIN_ON_CHANNEL）ESP-NOW フレームを投げます。  
-送信は cfg80211 が P2P-device からの非公開アクションフレームを弾くので、gate でその分類判定を開けます。受信は mac80211 が未接続送信元の vendor specific アクションをユーザ空間へ渡す手前で落とすので、gate でそこも開けます。無線ファームウェアは触りません。  
-ESP-NOW v2（最大 1470 バイト）対応で、`--espnow-version 1` で v1 にもなります。subtype は実物の ESP と同じ 13 です。  
-フレームはカテゴリ 127、Espressif OUI `18 FE 34`、ベンダー要素 `DD` の中にペイロード、RPINOW と同じ形です。  
-受信は Espressif OUI で始まるアクションフレームを nl80211 に登録して待ちます。ESP 側は `hello from unoQ N` を受けると UNO Q の MAC を覚えてユニキャストでも送り、UNO Q がそれを受けます。
+```
+Arduino UNO Q                              ESP32-S3
++----------------------------+             +--------------+
+| Linux                      |  ESP-NOW    |              |
+|  unqNow.py                 | ----------> | esp_now      |
+|   P2P-device (送信, 1ch)   |  broadcast  |              |
+|   wlan0 登録 (受信)        | <---------- | unicast 返信 |
+|  gate: cfg80211 + mac80211 |             +--------------+
+|  SSH (5GHz wlan0)          |
++----------------------------+
+        AP ではない
+```
+
+UNO Q 側は `src/unqNow.py`、Python 標準ライブラリだけで nl80211 を叩きます。まず P2P-Device を起こし、チャンネル 1 に居座って（REMAIN_ON_CHANNEL、0.9秒を2秒周期）ESP-NOW フレームを投げます。居座りを短く切るのは、長く居座ると同じ無線を共有する wlan0 の SSH が落ちるからです。wlan0 が 5GHz 接続なら、1ch 居座りの合間に SSH のパケットが通ります。
+
+フレームは実物の ESP と同じ形です。subtype 13（Action）、カテゴリ 127、Espressif OUI `18 FE 34`、ランダム4バイト、ベンダー要素 `DD` の中にタイプ4・バージョン・ペイロード。ESP-NOW v2（最大 1470 バイト）対応で、`--espnow-version 1` で v1 にもなります。宛先はブロードキャスト、送信元は UNO Q の MAC、アドレス3もブロードキャストです。
+
+送信で止まる場所が2つありました。1つ目は subtype です。最初 subtype 14（Action No Ack）で送っていて、スニファでは見えるのに ESP ノードは受けませんでした。実物の ESP32-S3 をスニファで見たら subtype 13 でした。2つ目は cfg80211 です。subtype 13 に直すと今度は `-95`（EOPNOTSUPP）で弾かれます。cfg80211 は P2P-device からの非公開アクションフレーム（カテゴリ4以外）を送信前に落とすからです。gate の1ハンク目（`net/wireless/mlme.c`）はその分類判定を開けます。
+
+受信も止まる場所がありました。ESP 側は `hello from unoQ N` を受けるとフレームヘッダの送信元から UNO Q の MAC を覚えてピア登録し、ユニキャストで返します。ところが UNO Q 側に何も上がってきません。ath10k はフレームをホストへ渡していますが、mac80211 が未接続送信元の vendor specific アクションをユーザ空間へ渡す手前で落としていました。gate の2ハンク目（`net/mac80211/rx.c`）はそこを開けます。受信登録は P2P-device と wlan0 の両方に掛け、実際に届くのは同じ MAC を持つ wlan0 側です。wlan0 は上げたままにしてください。
+
+gate は完成品バイナリを同梱せず、`src/gate/buildGate.sh` が自分のカーネルに合わせて生成します。置き換える前に vermagic が実行中カーネルと一致するか確認し、純正モジュールは `.gate-stock` に退避します。無線ファームウェアは触りません。周波数・出力・変調も変えません。ホスト側カーネルの分類判定2箇所だけです。
 
 ## 構成
 
