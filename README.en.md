@@ -109,7 +109,7 @@ The UNO Q is a board where Linux and a microcontroller live together, and from t
 
 ## Request
 
-Sorry to ask this of everyone who uses it, but please be "guinea pigs" and verify it. Verified on one UNO Q with ESP32-S3 / C6; other ESPs and after kernel updates are unverified.
+Sorry to ask this of everyone who uses it, but please be "guinea pigs" and verify it. Verified on one UNO Q with ESP32-S3 / C6. The ESP side uses stock esp_now, unmodified. Other ESP models are unverified. After a UNO Q kernel update, the gate must be rebuilt.
 
 ## Differences from RPINOW
 
