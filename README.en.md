@@ -115,7 +115,7 @@ The UNO Q is a board where Linux and a microcontroller live together, and from t
 
 Sorry to ask this of everyone who uses it, but please be "guinea pigs" and verify it. Verified on one UNO Q with ESP32-S3 / C6. The ESP side uses the bundled sketch, modified to read the source MAC from the header, remember the UNO Q, and reply unicast. Other ESP models are unverified. After a UNO Q kernel update, the gate must be rebuilt.
 
-The STM32 side cannot use it directly, because the radio belongs to the Linux side. With effort, the STM32 could bridge to the Linux side and have `unqNow.py` send for it.
+The STM32 side cannot use it directly, because the radio belongs to the Linux side. With effort, the STM32 could bridge to the Linux side and have `unqNow.py` send for it. You can do it!
 
 ## Differences from RPINOW
 
