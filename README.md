@@ -2,6 +2,8 @@
 
 [English](README.en.md)
 
+姉妹プロジェクト: [RPINOW](https://github.com/chrmlinux/RPINOW)（Raspberry Pi Zero W 内蔵 Wi-Fi だけで ESP-NOW）
+
 また捻り出しました、RPINOW（Raspberry Pi Zero W 内蔵 Wi-Fi だけで ESP-NOW）の次の形です。  
 今度は Arduino UNO Q です。  
 UNO Q の内蔵 Wi-Fi だけで ESPNOW フレームを送ります。  
