@@ -66,7 +66,7 @@ gate は完成品いつものようにバイナリを同梱せず、`src/gate/bu
 ## 構成
 
 - `src/unqNow.py` — UNO Q 側（標準ライブラリのみ）  
-- `examples/espnow_node_unicast.ino` — ESP 側ノード（ESP32 / C3 / S3 / C6、Arduino core 3.x）  
+- `examples/espNowNode/espNowNode.ino` — ESP 側ノード（ESP32 / C3 / S3 / C6、Arduino core 3.x）  
 - `examples/espnow_sniff.ino` — ESP 側スニファ（切り分け用）  
 - `src/gate/gate.patch` / `src/gate/buildGate.sh` — ホスト側ゲート（cfg80211 送信＋mac80211 受信）
 
@@ -79,7 +79,7 @@ sh src/gate/buildGate.sh
 sudo reboot
 ```
 
-ESP 側に `examples/espnow_node_unicast.ino` を書き込んで、UNO Q 側は SSH のままこれです。
+ESP 側に `examples/espNowNode/espNowNode.ino` を書き込んで、UNO Q 側は SSH のままこれです。
 
 ```
 sudo python3 src/unqNow.py
@@ -99,7 +99,7 @@ ESP 側に `RX from ... (unoQ)`、UNO Q 側に `RX from ...: hello unicast from 
 
 ## 確認手順
 
-1. ESP32-C6 へ `examples/espnow_node_unicast.ino` を書き込みます。  
+1. ESP32-C6 へ `examples/espNowNode/espNowNode.ino` を書き込みます。  
 2. UNO Q で `sudo python3 src/unqNow.py` を実行します。  
 3. C6 側に次が出れば ESP ノード受信の確認です。
 

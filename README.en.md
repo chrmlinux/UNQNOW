@@ -56,7 +56,7 @@ No prebuilt gate binary is shipped; `src/gate/buildGate.sh` generates it for you
 ## Contents
 
 - `src/unqNow.py` — UNO Q side (standard library only)
-- `examples/espnow_node_unicast.ino` — ESP node (ESP32 / C3 / S3 / C6, Arduino core 3.x)
+- `examples/espNowNode/espNowNode.ino` — ESP node (ESP32 / C3 / S3 / C6, Arduino core 3.x)
 - `examples/espnow_sniff.ino` — ESP sniffer (for diagnosis)
 - `src/gate/gate.patch` / `src/gate/buildGate.sh` — host-side gate (cfg80211 TX + mac80211 RX)
 
@@ -69,7 +69,7 @@ sh src/gate/buildGate.sh
 sudo reboot
 ```
 
-Flash `examples/espnow_node_unicast.ino` to the ESP side, and on the UNO Q, over SSH as-is:
+Flash `examples/espNowNode/espNowNode.ino` to the ESP side, and on the UNO Q, over SSH as-is:
 
 ```
 sudo python3 src/unqNow.py
@@ -89,7 +89,7 @@ If `RX from ... (unoQ)` appears on the ESP side and `RX from ...: hello unicast 
 
 ## Verification
 
-1. Flash `examples/espnow_node_unicast.ino` to an ESP32-C6.
+1. Flash `examples/espNowNode/espNowNode.ino` to an ESP32-C6.
 2. Run `sudo python3 src/unqNow.py` on the UNO Q.
 3. If this appears on the C6, ESP-node reception is verified.
 
